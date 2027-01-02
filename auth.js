@@ -2,6 +2,7 @@
   const SUPABASE_URL = 'https://tawicdsnmjycyzzozruy.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_MLIqcA4bHhVmVipzj7mYqw_RuKfU5wy';
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.prfcSupabase = client;
   const style = document.createElement('style');
   style.textContent = `
     #authGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#eef1f5,#dfe4eb);font-family:'DM Sans',sans-serif}
@@ -66,7 +67,7 @@
       }
       const membership=await client.from('team_members').select('team_id,role').eq('user_id',session.user.id).limit(1).maybeSingle();
       if(membership.error) throw membership.error;
-      if(membership.data){gate.remove();return;}
+      if(membership.data){gate.remove();window.dispatchEvent(new Event('prfc:membership-ready'));return;}
     }catch(err){
       message.textContent='Connection issue: '+(err.message||'Please refresh and try again.');
     }
@@ -88,10 +89,11 @@
       if(error) throw error;
       message.textContent='Team access ready. Opening your team…';
       gate.remove();
+      window.dispatchEvent(new Event('prfc:membership-ready'));
     }catch(err){
       message.textContent=err.message||'Could not complete team access.';
       submit.disabled=false;submit.textContent=mode==='create'?'Create Captain account':'Join PRIME ROYAL FC';
     }
   });
-  init();
+  window.prfcAuthReady = init();
 })();
